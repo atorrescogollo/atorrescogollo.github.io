@@ -1,28 +1,25 @@
-import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
-import type { APIContext } from 'astro';
+import rss from "@astrojs/rss";
+import type { APIRoute } from "astro";
+import { site } from "../data/site.ts";
+import { getPosts } from "../lib/content.ts";
+import { isPublished } from "../lib/posts.ts";
 
-export async function GET(context: APIContext) {
-  const blog = await getCollection('blog', ({ data }) => {
-    return data.draft !== true;
-  });
-
-  const sortedPosts = blog.sort((a, b) => {
-    return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
-  });
+export const GET: APIRoute = async () => {
+  // Never publish drafts, even when `astro dev` includes them.
+  const posts = (await getPosts()).filter(isPublished);
 
   return rss({
-    title: 'Álvaro Torres Cogollo | Blog',
-    description: 'Technical blog posts about DevOps, Infrastructure as Code, and cloud engineering.',
-    site: context.site!,
-    items: sortedPosts.map((post) => ({
+    title: `${site.blog.title} · ${site.name}`,
+    description: site.blog.description,
+    site: site.url,
+    trailingSlash: true,
+    items: posts.map((post) => ({
       title: post.data.title,
-      pubDate: post.data.pubDate,
       description: post.data.description,
-      link: `/blog/${post.slug}/`,
-      author: post.data.author,
-      categories: post.data.tags || [],
+      pubDate: post.data.pubDate,
+      link: `/blog/${post.id}/`,
+      categories: [...post.data.tags],
     })),
-    customData: `<language>en-us</language>`,
+    customData: `<language>${site.locale}</language>`,
   });
-}
+};

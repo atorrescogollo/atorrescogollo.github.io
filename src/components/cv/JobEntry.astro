@@ -1,0 +1,42 @@
+---
+import type { Job } from "../../data/resume.ts";
+import { formatDuration, formatPeriod, periodMonths } from "../../lib/dates.ts";
+import RichText from "../RichText.astro";
+
+interface Props {
+  job: Job;
+  now: Date;
+}
+
+const { job, now } = Astro.props;
+const lists = [
+  { title: "Responsibilities", items: job.responsibilities },
+  { title: "Key accomplishments", items: job.accomplishments },
+].filter((list) => list.items.length > 0);
+---
+
+<article class="break-inside-avoid-page">
+  <header class="grid gap-x-8 gap-y-1 border-t border-ink pt-4 sm:grid-cols-[1fr_auto] print:pt-2">
+    <h3 class="text-xl leading-tight font-semibold tracking-tight print:text-base">
+      {job.role}<span class="sr-only"> at</span>
+      <span class="block font-normal">{job.company}</span>
+    </h3>
+    <p class="text-muted tabular-nums sm:text-right">
+      <span class="block">{formatPeriod(job.period)}</span>
+      <span class="block">{formatDuration(periodMonths(job.period, now))}</span>
+    </p>
+  </header>
+  <p class="mt-2 text-muted print:mt-0.5">{job.location} · {job.industry}</p>
+  {lists.map(({ title, items }) => (
+    <>
+      <h4 class="mt-6 font-semibold print:mt-2.5">{title}</h4>
+      <ul class="mt-2 list-dash space-y-1.5 text-pretty print:mt-1 print:space-y-0.5">
+        {items.map((item) => (
+          <li>
+            <RichText text={item} />
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
+</article>

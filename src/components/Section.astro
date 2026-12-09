@@ -1,0 +1,27 @@
+---
+import { slugify } from "../lib/text.ts";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const id = slugify(title);
+---
+
+<!--
+  The number (see the `numbered` utility) sits in the first column and the
+  title and content in the second, so the content hangs under the title.
+-->
+<section
+  aria-labelledby={id}
+  class="mt-24 grid grid-cols-[3rem_1fr] gap-y-8 sm:mt-36 sm:grid-cols-[5rem_1fr] print:mt-7 print:grid-cols-[2.5rem_1fr] print:gap-y-3"
+>
+  <h2
+    id={id}
+    class="col-span-full grid grid-cols-subgrid text-3xl leading-none font-semibold tracking-tight numbered sm:text-5xl print:text-xl"
+  >
+    {title}
+  </h2>
+  <div class="col-span-full min-w-0 sm:col-start-2 print:col-start-2"><slot /></div>
+</section>

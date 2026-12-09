@@ -1,0 +1,30 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  href: string;
+  /** Where the arrow points; a left arrow goes before the text. */
+  direction?: "left" | "right" | "down";
+  class?: string;
+}
+
+const { href, direction = "right", class: className } = Astro.props;
+const icon = `arrow-${direction}` as const;
+const nudge = {
+  left: "group-hover:-translate-x-0.5",
+  right: "group-hover:translate-x-0.5",
+  down: "group-hover:translate-y-0.5",
+}[direction];
+---
+
+<a
+  href={href}
+  class:list={[
+    "group inline-flex items-center gap-2 font-medium link",
+    direction === "left" && "flex-row-reverse",
+    className,
+  ]}
+>
+  <slot />
+  <Icon name={icon} class:list={["size-[0.9em] shrink-0 transition-transform", nudge]} />
+</a>

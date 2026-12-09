@@ -1,0 +1,32 @@
+---
+import type { Post } from "../../lib/content.ts";
+import { formatDate, isoDate } from "../../lib/dates.ts";
+
+interface Props {
+  posts: readonly Post[];
+  /** Heading level for post titles, so the outline stays correct wherever the list is used. */
+  headingLevel?: 2 | 3;
+}
+
+const { posts, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+<ol class="border-t border-ink">
+  {posts.map((post) => (
+    <li class="grid gap-x-8 gap-y-1 border-b border-line py-5 sm:grid-cols-[9rem_1fr]">
+      <time datetime={isoDate(post.data.pubDate)} class="text-muted tabular-nums">
+        {formatDate(post.data.pubDate)}
+      </time>
+      <div>
+        <Heading class="text-lg font-semibold">
+          <a href={`/blog/${post.id}/`} class="link">
+            {post.data.title}
+          </a>
+          {post.data.draft && <span class="ml-2 text-sm font-normal text-accent">Draft</span>}
+        </Heading>
+        <p class="mt-1 text-pretty text-muted">{post.data.description}</p>
+      </div>
+    </li>
+  ))}
+</ol>

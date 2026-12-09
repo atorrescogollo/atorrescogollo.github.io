@@ -1,0 +1,76 @@
+---
+import { Font } from "astro:assets";
+import { site } from "../data/site.ts";
+import { absoluteUrl, type JsonLd, pageTitle, serializeJsonLd } from "../lib/seo.ts";
+
+interface Props {
+  /** Page title; the site name is appended. Omit on the home page. */
+  title?: string;
+  description?: string;
+  type?: "website" | "article" | "profile";
+  /** Keep the page out of search results (and the build-output checks for canonical pages). */
+  noindex?: boolean;
+  jsonLd?: readonly JsonLd[];
+  article?: {
+    published: Date;
+    modified?: Date | undefined;
+    tags: readonly string[];
+  };
+}
+
+const {
+  title,
+  description = site.description,
+  type = "website",
+  noindex = false,
+  jsonLd = [],
+  article,
+} = Astro.props;
+
+const canonical = absoluteUrl(Astro.url.pathname, site.url);
+const ogImage = absoluteUrl(site.assets.ogImage.path, site.url);
+---
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{pageTitle(title, site.name)}</title>
+<meta name="description" content={description}>
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={`${site.blog.title} · ${site.name}`}
+  href="/rss.xml"
+>
+<link rel="sitemap" href="/sitemap-index.xml">
+
+<meta property="og:type" content={type}>
+<meta property="og:site_name" content={site.name}>
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content={title ?? site.name}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={ogImage}>
+<meta property="og:image:width" content={String(site.assets.ogImage.width)}>
+<meta property="og:image:height" content={String(site.assets.ogImage.height)}>
+<meta property="og:image:alt" content={site.description}>
+<meta name="twitter:card" content="summary_large_image">
+{article && (
+  <>
+    <meta property="article:published_time" content={article.published.toISOString()} />
+    {article.modified && (
+      <meta property="article:modified_time" content={article.modified.toISOString()} />
+    )}
+    {article.tags.map((tag) => (
+      <meta property="article:tag" content={tag} />
+    ))}
+  </>
+)}
+
+<Font cssVariable="--font-inter-tight" preload={[{ style: "normal" }]} />
+
+{jsonLd.map((data) => (
+  <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />
+))}

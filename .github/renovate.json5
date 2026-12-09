@@ -1,0 +1,52 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    // Pin GitHub Actions to commit SHAs, keeping the version as a comment.
+    "helpers:pinGitHubActionDigestsToSemver",
+  ],
+  // One batch a week. Security fixes ignore the schedule and arrive immediately.
+  timezone: "Europe/Madrid",
+  schedule: ["before 6am on monday"],
+  // Don't adopt a release until it is 3 days old: compromised or broken
+  // releases are usually pulled within that window.
+  minimumReleaseAge: "3 days",
+  // Refresh transitive dependencies in package-lock.json weekly.
+  lockFileMaintenance: { enabled: true },
+  // Renovate merges by itself, and only once every check (lint, types, unit
+  // tests, build, build-output tests) is green. GitHub's native auto-merge would
+  // merge immediately unless `main` requires those checks.
+  platformAutomerge: false,
+  packageRules: [
+    {
+      description: "Non-major updates merge themselves once CI passes; majors wait for review",
+      matchUpdateTypes: ["minor", "patch", "pin", "digest", "pinDigest", "lockFileMaintenance"],
+      automerge: true,
+    },
+    {
+      description: "Astro and its integrations are released together",
+      groupName: "Astro",
+      matchPackageNames: ["astro", "@astrojs/**"],
+    },
+    {
+      description: "Tailwind CSS packages are released together",
+      groupName: "Tailwind CSS",
+      matchPackageNames: ["tailwindcss", "@tailwindcss/**"],
+    },
+    {
+      description: "Node.js and its types move in lockstep (.node-version and @types/node)",
+      groupName: "Node.js",
+      matchDepNames: ["node", "@types/node"],
+    },
+    {
+      description: "GitHub Actions in one PR",
+      groupName: "GitHub Actions",
+      matchManagers: ["github-actions"],
+    },
+    {
+      description: "@astrojs/check only supports TypeScript ^5 || ^6; lift this when it supports 7",
+      matchPackageNames: ["typescript"],
+      allowedVersions: "<7",
+    },
+  ],
+}

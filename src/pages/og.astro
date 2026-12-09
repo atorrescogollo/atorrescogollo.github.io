@@ -1,0 +1,33 @@
+---
+/**
+ * Source for the social preview image. scripts/render-assets.ts captures it
+ * as /og.png at 1200×630, then deletes this page from the build output.
+ */
+import { resume } from "../data/resume.ts";
+import { site } from "../data/site.ts";
+import Logo from "../icons/logo.svg";
+import Document from "../layouts/Document.astro";
+import { displayUrl } from "../lib/text.ts";
+
+const { width, height } = site.assets.ogImage;
+const [givenName, ...familyNames] = resume.name.split(" ");
+---
+
+<Document title="Social preview" noindex bodyClass="m-0">
+  <div
+    class="grid grid-cols-12 grid-rows-[auto_1fr_auto] gap-x-8 overflow-hidden bg-canvas p-20"
+    style={{ width: `${width}px`, height: `${height}px` }}
+  >
+    <Logo width={96} height={96} aria-hidden="true" class="col-span-6" />
+    <p class="col-span-6 text-right text-3xl leading-snug">
+      {resume.role}
+      <span class="block text-accent">{displayUrl(site.url)}</span>
+    </p>
+    <p
+      class="col-span-12 row-start-3 border-t-2 border-ink pt-6 text-[8.5rem] leading-[0.88] font-semibold tracking-[-0.045em]"
+    >
+      <span class="block">{givenName}</span>{" "}
+      <span class="block">{familyNames.join(" ")}</span>
+    </p>
+  </div>
+</Document>

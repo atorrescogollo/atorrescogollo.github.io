@@ -1,0 +1,22 @@
+---
+import type { ComponentProps } from "astro/types";
+import Head from "../components/Head.astro";
+import { site } from "../data/site.ts";
+import "../styles/global.css";
+
+type Props = ComponentProps<typeof Head> & {
+  bodyClass?: string;
+};
+
+const { bodyClass, ...head } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <Head {...head} />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

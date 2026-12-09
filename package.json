@@ -1,25 +1,39 @@
 {
   "name": "atorrescogollo.github.io",
+  "private": true,
   "type": "module",
-  "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/render-assets.ts",
     "preview": "astro preview",
-    "astro": "astro",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "check": "astro check",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:build": "node --test \"tests/**/*.test.ts\"",
+    "verify": "npm run lint && npm run check && npm test && npm run build && npm run test:build"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.15",
-    "@astrojs/sitemap": "^3.6.0",
-    "@tailwindcss/typography": "^0.5.19",
-    "@tailwindcss/vite": "^4.1.17",
-    "astro": "^5.16.4",
-    "tailwindcss": "^4.1.17"
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.7",
+    "@tailwindcss/typography": "0.5.20",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.14",
+    "playwright-core": "1.65.2",
+    "tailwindcss": "4.3.5"
   },
   "devDependencies": {
-    "happy-dom": "^20.3.1",
-    "vitest": "^4.0.17"
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "6.1.6"
+    }
+  },
+  "allowScripts": {
+    "fsevents": false
   }
 }
