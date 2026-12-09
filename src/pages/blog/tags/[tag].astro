@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import PostList from "../../../components/blog/PostList.astro";
+import Icon from "../../../components/Icon.astro";
+import { site } from "../../../data/site.ts";
+import Page from "../../../layouts/Page.astro";
+import { getPosts } from "../../../lib/content.ts";
+import { collectTags } from "../../../lib/posts.ts";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return collectTags(posts).map((tag) => ({
+    params: { tag: tag.slug },
+    props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag.name)) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { tag, posts } = Astro.props;
+---
+
+<Page title={`#${tag.name}`} description={`Posts tagged “${tag.name}”.`}>
+  <header class="pt-10 pb-10 sm:pt-16">
+    <a
+      href="/blog/"
+      class="inline-flex items-center gap-1.5 font-mono text-sm text-muted transition-colors hover:text-ink"
+    >
+      <Icon name="arrow-left" size={14} />{site.blog.title}
+    </a>
+    <h1 class="mt-6 text-4xl font-semibold tracking-tight sm:text-5xl">#{tag.name}</h1>
+    <p class="mt-4 text-muted">{tag.count === 1 ? "1 post" : `${tag.count} posts`}</p>
+  </header>
+  <div class="border-t border-line py-8">
+    <PostList posts={posts} headingLevel={2} />
+  </div>
+</Page>

@@ -1,0 +1,129 @@
+---
+/**
+ * The résumé. Also printed to /cv.pdf by scripts/render-assets.ts, so the
+ * `print:` styles here shape the PDF.
+ */
+import JobEntry from "../components/cv/JobEntry.astro";
+import Icon from "../components/Icon.astro";
+import LinkButton from "../components/LinkButton.astro";
+import ProjectList from "../components/ProjectList.astro";
+import Section from "../components/Section.astro";
+import { resume } from "../data/resume.ts";
+import { site } from "../data/site.ts";
+import type { IconName } from "../icons/index.ts";
+import Page from "../layouts/Page.astro";
+import { formatPeriod } from "../lib/dates.ts";
+import { yearsOfExperience } from "../lib/resume.ts";
+import { absoluteUrl, personSchema } from "../lib/seo.ts";
+import { displayUrl, telHref } from "../lib/text.ts";
+
+const now = new Date();
+const { contact } = resume;
+
+const contactItems: { icon: IconName; label: string; href?: string }[] = [
+  { icon: "mail", label: contact.email, href: `mailto:${contact.email}` },
+  { icon: "phone", label: contact.phone, href: telHref(contact.phone) },
+  { icon: "map-pin", label: resume.location },
+  { icon: "linkedin", label: displayUrl(contact.linkedin), href: contact.linkedin },
+  { icon: "github", label: displayUrl(contact.github), href: contact.github },
+];
+---
+
+<Page
+  title="CV"
+  description={`Résumé of ${resume.name}, ${resume.role}. ${resume.headline}`}
+  type="profile"
+  jsonLd={[personSchema(resume, absoluteUrl("/", site.url))]}
+>
+  <header
+    class="flex flex-wrap items-end justify-between gap-6 pt-10 pb-10 sm:pt-16 print:pt-0 print:pb-5"
+  >
+    <div>
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl print:text-3xl">
+        {resume.name}
+      </h1>
+      <p class="mt-2 text-lg text-muted print:mt-1 print:text-base">{resume.role}</p>
+      <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-muted print:mt-3">
+        {contactItems.map(({ icon, label, href }) => (
+          <li class="inline-flex items-center gap-1.5">
+            <Icon name={icon} size={13} />
+            {href ? (
+              <a href={href} class="transition-colors hover:text-ink">
+                {label}
+              </a>
+            ) : (
+              label
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <LinkButton href={site.assets.cv} icon="download" class="print:hidden">Download PDF</LinkButton>
+  </header>
+
+  <div class="print:leading-snug">
+    <Section title="About">
+      <p class="leading-relaxed text-pretty print:leading-snug">
+        {resume.summary({ years: yearsOfExperience(resume.experience, now) })}
+      </p>
+    </Section>
+
+    <Section title="Experience">
+      <ol class="space-y-10 print:space-y-4">
+        {resume.experience.map((job) => (
+          <li>
+            <JobEntry job={job} now={now} />
+          </li>
+        ))}
+      </ol>
+    </Section>
+
+    <Section title="Skills">
+      <div class="grid gap-6 sm:grid-cols-3 print:grid-cols-3 print:gap-3">
+        {resume.skills.map((group) => (
+          <div>
+            <h3 class="font-medium">{group.name}</h3>
+            <ul class="mt-2 space-y-1 text-muted print:mt-1 print:space-y-0">
+              {group.skills.map((skill) => (
+                <li>{skill}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </Section>
+
+    <Section title="Education">
+      <ul class="space-y-4">
+        {resume.education.map((education) => (
+          <li class="break-inside-avoid">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 class="font-semibold">{education.degree}</h3>
+              <p class="font-mono text-xs text-muted tabular-nums">
+                {formatPeriod(education.period)}
+              </p>
+            </div>
+            <p class="mt-1 text-sm text-muted">
+              {education.institution} · {education.location}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Section>
+
+    <Section title="Languages">
+      <dl class="flex flex-wrap gap-x-8 gap-y-2">
+        {resume.languages.map((language) => (
+          <div class="flex gap-2">
+            <dt class="font-medium">{language.name}</dt>
+            <dd class="text-muted">{language.level}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+
+    <Section title="Open source">
+      <ProjectList projects={resume.projects} />
+    </Section>
+  </div>
+</Page>

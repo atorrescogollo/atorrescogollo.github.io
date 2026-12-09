@@ -1,95 +1,42 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import BlogFilters from '../../components/blog/BlogFilters.astro';
-import BlogList from '../../components/blog/BlogList.astro';
+import PostList from "../../components/blog/PostList.astro";
+import TagList from "../../components/blog/TagList.astro";
+import Icon from "../../components/Icon.astro";
+import { site } from "../../data/site.ts";
+import Page from "../../layouts/Page.astro";
+import { getPosts } from "../../lib/content.ts";
+import { collectTags, groupByYear } from "../../lib/posts.ts";
 
-const allPosts = await getCollection('blog', ({ data }) => {
-  return data.draft !== true;
-});
-
-const sortedPosts = allPosts.sort((a, b) => {
-  return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
-});
-
-// Calculate tag counts
-const tagCounts = new Map<string, number>();
-sortedPosts.forEach((post) => {
-  (post.data.tags || []).forEach((tag) => {
-    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-  });
-});
-
-// Sort tags by count (descending), then alphabetically
-const allTags = Array.from(tagCounts.keys())
-  .sort((a, b) => {
-    const countDiff = (tagCounts.get(b) || 0) - (tagCounts.get(a) || 0);
-    return countDiff !== 0 ? countDiff : a.localeCompare(b);
-  });
-
-const tagsWithCounts = allTags.map(tag => ({
-  value: tag,
-  count: tagCounts.get(tag) || 0,
-}));
-
-// Extract all unique months (YYYY-MM format)
-function formatMonth(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${year}-${month}`;
-}
-
-// Calculate month counts
-const monthCounts = new Map<string, number>();
-sortedPosts.forEach((post) => {
-  const month = formatMonth(post.data.pubDate);
-  monthCounts.set(month, (monthCounts.get(month) || 0) + 1);
-});
-
-const allMonths = Array.from(monthCounts.keys())
-  .sort((a, b) => b.localeCompare(a)); // Sort descending (newest first)
-
-const monthsWithCounts = allMonths.map(month => ({
-  value: month,
-  count: monthCounts.get(month) || 0,
-}));
-
-// Prepare minimal post data for client-side filtering
-const postsData = sortedPosts.map((post) => ({
-  slug: post.slug,
-  title: post.data.title,
-  description: post.data.description,
-  tags: post.data.tags || [],
-  pubDate: post.data.pubDate.toISOString(),
-}));
+const posts = await getPosts();
+const tags = collectTags(posts);
 ---
 
-<BaseLayout
-  title="Blog - Álvaro Torres Cogollo"
-  description="Technical blog posts about DevOps, Infrastructure as Code, and cloud engineering."
->
-  <div class="max-w-6xl mx-auto">
-    {sortedPosts.length === 0 ? (
-      <div class="text-center py-12">
-        <p class="text-gray-600 dark:text-gray-400">
-          No blog posts yet. Check back soon!
-        </p>
-      </div>
-    ) : (
-      <div class="blog-layout">
-        <BlogFilters
-          allTags={tagsWithCounts}
-          allMonths={monthsWithCounts}
-          totalPosts={sortedPosts.length}
-        />
-        <BlogList posts={sortedPosts} />
-      </div>
-    )}
-  </div>
+<Page title={site.blog.title} description={site.blog.description}>
+  <header class="pt-10 pb-12 sm:pt-16">
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{site.blog.title}</h1>
+    <p class="mt-4 max-w-xl text-lg text-pretty text-muted">{site.blog.description}</p>
+    <a href="/rss.xml" class="mt-4 inline-flex items-center gap-1.5 font-mono text-sm link">
+      <Icon name="rss" size={14} />RSS feed
+    </a>
+  </header>
 
-  <!-- Embed post data for client-side filtering -->
-  <script type="application/json" id="blog-posts-data" set:html={JSON.stringify(postsData)} />
-
-  <!-- Import client-side filtering logic -->
-  <script src="../../scripts/blogFilters.ts"></script>
-</BaseLayout>
+  {posts.length === 0 ? (
+    <p class="border-t border-line py-10 text-muted">Nothing published yet.</p>
+  ) : (
+    <>
+      {tags.length > 0 && (
+        <nav aria-label="Tags" class="border-t border-line py-8">
+          <TagList tags={tags} showCount />
+        </nav>
+      )}
+      {groupByYear(posts).map(({ year, posts: postsOfYear }) => (
+        <section aria-labelledby={`year-${year}`} class="border-t border-line py-8">
+          <h2 id={`year-${year}`} class="mb-6 label">
+            {year}
+          </h2>
+          <PostList posts={postsOfYear} />
+        </section>
+      ))}
+    </>
+  )}
+</Page>

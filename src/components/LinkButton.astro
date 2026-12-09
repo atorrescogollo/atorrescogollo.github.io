@@ -1,0 +1,30 @@
+---
+import type { IconName } from "../icons/index.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  href: string;
+  variant?: "primary" | "secondary";
+  icon?: IconName;
+  class?: string;
+}
+
+const { href, variant = "secondary", icon, class: className } = Astro.props;
+
+const variants = {
+  primary: "bg-accent text-canvas hover:bg-ink",
+  secondary: "border border-line hover:border-ink",
+} as const;
+---
+
+<a
+  href={href}
+  class:list={[
+    "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors",
+    variants[variant],
+    className,
+  ]}
+>
+  {icon && <Icon name={icon} />}
+  <slot />
+</a>

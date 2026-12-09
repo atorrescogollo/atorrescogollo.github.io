@@ -1,0 +1,30 @@
+---
+import type { Project } from "../data/resume.ts";
+import { displayUrl } from "../lib/text.ts";
+import RichText from "./RichText.astro";
+
+interface Props {
+  projects: readonly Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<ul class="space-y-6 print:space-y-3">
+  {projects.map((project) => (
+    <li>
+      <h3 class="flex flex-wrap items-baseline gap-x-3">
+        <a href={project.url} class="font-medium link">
+          {project.name}
+        </a>
+        <span class="font-mono text-xs text-muted">{project.language}</span>
+        <span class="hidden font-mono text-xs text-muted print:inline">
+          {displayUrl(project.url)}
+        </span>
+      </h3>
+      <p class="mt-1 text-pretty text-muted">
+        <RichText text={project.description} />
+      </p>
+    </li>
+  ))}
+</ul>

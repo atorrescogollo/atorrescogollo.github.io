@@ -1,0 +1,17 @@
+---
+import Icon from "../components/Icon.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="Page not found" noindex>
+  <section class="py-24 sm:py-32">
+    <p class="label">Error 404</p>
+    <h1 class="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">Page not found</h1>
+    <p class="mt-4 max-w-md text-lg text-pretty text-muted">
+      The page you are looking for doesn’t exist or has moved.
+    </p>
+    <a href="/" class="mt-8 inline-flex items-center gap-1.5 link">
+      <Icon name="arrow-left" size={14} />Back to the home page
+    </a>
+  </section>
+</Page>

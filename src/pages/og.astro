@@ -1,0 +1,27 @@
+---
+/**
+ * Source for the social preview image. scripts/render-assets.ts captures it
+ * as /og.png at 1200×630, then deletes this page from the build output.
+ */
+import { resume } from "../data/resume.ts";
+import { site } from "../data/site.ts";
+import Logo from "../icons/logo.svg";
+import Document from "../layouts/Document.astro";
+import { displayUrl } from "../lib/text.ts";
+
+const { width, height } = site.assets.ogImage;
+---
+
+<Document title="Social preview" noindex bodyClass="m-0">
+  <div
+    class="flex flex-col justify-between overflow-hidden border-t-[12px] border-accent bg-canvas px-24 py-20"
+    style={{ width: `${width}px`, height: `${height}px` }}
+  >
+    <Logo width={88} height={88} aria-hidden="true" />
+    <div>
+      <p class="font-mono text-3xl text-muted">{resume.role}</p>
+      <p class="mt-4 text-[6.5rem] leading-none font-semibold tracking-tighter">{resume.name}</p>
+    </div>
+    <p class="font-mono text-2xl text-accent">{displayUrl(site.url)}</p>
+  </div>
+</Document>

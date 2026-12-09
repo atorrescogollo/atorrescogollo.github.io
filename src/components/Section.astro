@@ -1,0 +1,18 @@
+---
+import { slugify } from "../lib/text.ts";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const id = slugify(title);
+---
+
+<section
+  aria-labelledby={id}
+  class="grid gap-x-10 gap-y-4 border-t border-line py-10 sm:grid-cols-[9rem_1fr] print:grid-cols-[6.5rem_1fr] print:gap-x-6 print:py-3"
+>
+  <h2 id={id} class="label sm:pt-1 print:pt-0.5">{title}</h2>
+  <div class="min-w-0"><slot /></div>
+</section>
