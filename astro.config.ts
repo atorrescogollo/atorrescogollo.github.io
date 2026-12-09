@@ -8,9 +8,9 @@ export default defineConfig({
   // GitHub Pages serves every page as `<path>/index.html` and redirects `/path` to
   // `/path/`. Requiring the slash keeps dev, canonical URLs and links consistent.
   trailingSlash: "always",
-  // Collapse whitespace like HTML does (Astro 7 defaults to JSX rules), so the
-  // formatter can re-wrap templates without changing the rendered output.
-  compressHTML: true,
+  // Whitespace follows Astro's default JSX rules, which is also what Biome's
+  // formatter assumes for Astro markup. Don't set `compressHTML: true`: the
+  // formatter would then add visible spaces inside links when it rewraps them.
   redirects: {
     // The résumé lived at /portfolio/ before; keep old links working.
     "/portfolio": "/cv/",
@@ -27,21 +27,13 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: "Geist",
-      cssVariable: "--font-geist",
+      name: "Inter Tight",
+      cssVariable: "--font-inter-tight",
       weights: ["400 700"],
-      styles: ["normal"],
+      // Italic is only downloaded by pages that use it (emphasis in posts).
+      styles: ["normal", "italic"],
       subsets: ["latin"],
       fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
-    },
-    {
-      provider: fontProviders.google(),
-      name: "Geist Mono",
-      cssVariable: "--font-geist-mono",
-      weights: ["400 600"],
-      styles: ["normal"],
-      subsets: ["latin"],
-      fallbacks: ["ui-monospace", "monospace"],
     },
   ],
   markdown: {

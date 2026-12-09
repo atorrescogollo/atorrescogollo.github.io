@@ -69,8 +69,7 @@ const ogImage = absoluteUrl(site.assets.ogImage.path, site.url);
   </>
 )}
 
-<Font cssVariable="--font-geist" preload />
-<Font cssVariable="--font-geist-mono" />
+<Font cssVariable="--font-inter-tight" preload={[{ style: "normal" }]} />
 
 {jsonLd.map((data) => (
   <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />

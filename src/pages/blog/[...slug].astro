@@ -1,8 +1,8 @@
 ---
 import { render } from "astro:content";
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import ArrowLink from "../../components/ArrowLink.astro";
 import TagList from "../../components/blog/TagList.astro";
-import Icon from "../../components/Icon.astro";
 import { site } from "../../data/site.ts";
 import Page from "../../layouts/Page.astro";
 import { getPosts } from "../../lib/content.ts";
@@ -39,37 +39,38 @@ const schema = blogPostingSchema({
   article={{ published: pubDate, modified: updatedDate, tags }}
   jsonLd={[schema]}
 >
-  <article class="pt-10 sm:pt-16">
-    <header class="border-b border-line pb-8">
-      <a
-        href="/blog/"
-        class="inline-flex items-center gap-1.5 font-mono text-sm text-muted transition-colors hover:text-ink"
+  <article class="pt-16 sm:pt-24">
+    <header>
+      <ArrowLink href="/blog/" direction="left">{site.blog.title}</ArrowLink>
+      <h1
+        class="mt-10 max-w-5xl text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.92] font-semibold tracking-[-0.035em] text-balance"
       >
-        <Icon name="arrow-left" size={14} />{site.blog.title}
-      </a>
-      <h1 class="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{title}</h1>
-      <p class="mt-5 flex flex-wrap gap-x-3 font-mono text-sm text-muted">
-        <time datetime={isoDate(pubDate)}>{formatDate(pubDate)}</time>
-        <span aria-hidden="true">·</span>
-        <span>{readingMinutes(post.body ?? "")} min read</span>
-        {updatedDate && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>
-              Updated <time datetime={isoDate(updatedDate)}>{formatDate(updatedDate)}</time>
-            </span>
-          </>
+        {title}
+      </h1>
+      <div class="mt-10 grid gap-x-8 gap-y-3 border-t border-ink pt-5 md:grid-cols-12">
+        <p class="flex flex-wrap gap-x-3 text-muted md:col-span-6">
+          <time datetime={isoDate(pubDate)}>{formatDate(pubDate)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{readingMinutes(post.body ?? "")} min read</span>
+          {updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Updated <time datetime={isoDate(updatedDate)}>{formatDate(updatedDate)}</time>
+              </span>
+            </>
+          )}
+          {draft && <span class="text-accent">Draft</span>}
+        </p>
+        {tags.length > 0 && (
+          <div class="md:col-span-6 md:justify-self-end">
+            <TagList tags={collectTags([post])} />
+          </div>
         )}
-        {draft && <span class="text-accent">Draft</span>}
-      </p>
-      {tags.length > 0 && (
-        <div class="mt-5">
-          <TagList tags={collectTags([post])} />
-        </div>
-      )}
+      </div>
     </header>
 
-    <div class="prose prose-lg max-w-none py-10 prose-site">
+    <div class="prose prose-lg mt-12 max-w-3xl prose-site sm:mt-16">
       <Content />
     </div>
   </article>

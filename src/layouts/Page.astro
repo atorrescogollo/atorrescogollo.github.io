@@ -10,14 +10,14 @@ type Props = Omit<ComponentProps<typeof Document>, "bodyClass">;
 <Document {...Astro.props} bodyClass="flex min-h-dvh flex-col">
   <a
     href="#main"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-10 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-canvas"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-10 focus:bg-ink focus:px-4 focus:py-2 focus:text-canvas"
   >
     Skip to content
   </a>
   <Header />
   <main
     id="main"
-    class="mx-auto w-full max-w-3xl flex-1 px-6 pb-16 print:max-w-none print:px-0 print:pb-0"
+    class="mx-auto w-full max-w-6xl flex-1 px-5 pb-24 [counter-reset:section] sm:px-8 sm:pb-32 print:max-w-none print:px-0 print:pb-0"
   >
     <slot />
   </main>

@@ -3,14 +3,12 @@
  * The résumé. Also printed to /cv.pdf by scripts/render-assets.ts, so the
  * `print:` styles here shape the PDF.
  */
+import ArrowLink from "../components/ArrowLink.astro";
 import JobEntry from "../components/cv/JobEntry.astro";
-import Icon from "../components/Icon.astro";
-import LinkButton from "../components/LinkButton.astro";
 import ProjectList from "../components/ProjectList.astro";
 import Section from "../components/Section.astro";
 import { resume } from "../data/resume.ts";
 import { site } from "../data/site.ts";
-import type { IconName } from "../icons/index.ts";
 import Page from "../layouts/Page.astro";
 import { formatPeriod } from "../lib/dates.ts";
 import { yearsOfExperience } from "../lib/resume.ts";
@@ -20,12 +18,12 @@ import { displayUrl, telHref } from "../lib/text.ts";
 const now = new Date();
 const { contact } = resume;
 
-const contactItems: { icon: IconName; label: string; href?: string }[] = [
-  { icon: "mail", label: contact.email, href: `mailto:${contact.email}` },
-  { icon: "phone", label: contact.phone, href: telHref(contact.phone) },
-  { icon: "map-pin", label: resume.location },
-  { icon: "linkedin", label: displayUrl(contact.linkedin), href: contact.linkedin },
-  { icon: "github", label: displayUrl(contact.github), href: contact.github },
+const contactItems: { label: string; value: string; href?: string }[] = [
+  { label: "Email", value: contact.email, href: `mailto:${contact.email}` },
+  { label: "Phone", value: contact.phone, href: telHref(contact.phone) },
+  { label: "Location", value: resume.location },
+  { label: "LinkedIn", value: displayUrl(contact.linkedin), href: contact.linkedin },
+  { label: "GitHub", value: displayUrl(contact.github), href: contact.github },
 ];
 ---
 
@@ -35,41 +33,51 @@ const contactItems: { icon: IconName; label: string; href?: string }[] = [
   type="profile"
   jsonLd={[personSchema(resume, absoluteUrl("/", site.url))]}
 >
-  <header
-    class="flex flex-wrap items-end justify-between gap-6 pt-10 pb-10 sm:pt-16 print:pt-0 print:pb-5"
-  >
-    <div>
-      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl print:text-3xl">
-        {resume.name}
-      </h1>
-      <p class="mt-2 text-lg text-muted print:mt-1 print:text-base">{resume.role}</p>
-      <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-muted print:mt-3">
-        {contactItems.map(({ icon, label, href }) => (
-          <li class="inline-flex items-center gap-1.5">
-            <Icon name={icon} size={13} />
-            {href ? (
-              <a href={href} class="transition-colors hover:text-ink">
-                {label}
-              </a>
-            ) : (
-              label
-            )}
-          </li>
+  <header class="pt-20 sm:pt-28 print:pt-2">
+    <h1
+      class="text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.9] font-semibold tracking-[-0.04em] print:text-[2.75rem]"
+    >
+      {resume.name}
+    </h1>
+    <p class="mt-4 text-xl sm:text-2xl print:mt-2 print:text-lg">{resume.role}</p>
+    <div
+      class="mt-10 flex flex-wrap items-start justify-between gap-x-8 gap-y-6 border-t border-ink pt-5 print:mt-4 print:pt-2.5"
+    >
+      <dl
+        class="grid gap-x-10 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-[repeat(3,auto)] print:gap-x-8"
+      >
+        {contactItems.map(({ label, value, href }) => (
+          <div class="flex gap-3">
+            <dt class="w-18 shrink-0 text-muted print:w-auto">{label}</dt>
+            <dd class="min-w-0 break-words">
+              {href ? (
+                <a href={href} class="link">
+                  {value}
+                </a>
+              ) : (
+                value
+              )}
+            </dd>
+          </div>
         ))}
-      </ul>
+      </dl>
+      <ArrowLink href={site.assets.cv} direction="down" class="print:hidden">
+        Download PDF
+      </ArrowLink>
     </div>
-    <LinkButton href={site.assets.cv} icon="download" class="print:hidden">Download PDF</LinkButton>
   </header>
 
   <div class="print:leading-snug">
     <Section title="About">
-      <p class="leading-relaxed text-pretty print:leading-snug">
+      <p
+        class="max-w-3xl text-lg leading-relaxed text-pretty print:max-w-none print:text-base print:leading-snug"
+      >
         {resume.summary({ years: yearsOfExperience(resume.experience, now) })}
       </p>
     </Section>
 
     <Section title="Experience">
-      <ol class="space-y-10 print:space-y-4">
+      <ol class="space-y-14 print:space-y-4">
         {resume.experience.map((job) => (
           <li>
             <JobEntry job={job} now={now} />
@@ -79,11 +87,11 @@ const contactItems: { icon: IconName; label: string; href?: string }[] = [
     </Section>
 
     <Section title="Skills">
-      <div class="grid gap-6 sm:grid-cols-3 print:grid-cols-3 print:gap-3">
+      <div class="grid gap-8 sm:grid-cols-3 print:gap-4">
         {resume.skills.map((group) => (
-          <div>
-            <h3 class="font-medium">{group.name}</h3>
-            <ul class="mt-2 space-y-1 text-muted print:mt-1 print:space-y-0">
+          <div class="border-t border-ink pt-3 print:pt-1.5">
+            <h3 class="font-semibold">{group.name}</h3>
+            <ul class="mt-2 space-y-0.5 text-muted print:mt-1 print:space-y-0">
               {group.skills.map((skill) => (
                 <li>{skill}</li>
               ))}
@@ -94,28 +102,28 @@ const contactItems: { icon: IconName; label: string; href?: string }[] = [
     </Section>
 
     <Section title="Education">
-      <ul class="space-y-4">
+      <ul class="space-y-6">
         {resume.education.map((education) => (
-          <li class="break-inside-avoid">
-            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 class="font-semibold">{education.degree}</h3>
-              <p class="font-mono text-xs text-muted tabular-nums">
-                {formatPeriod(education.period)}
+          <li class="grid break-inside-avoid gap-x-8 gap-y-1 border-t border-ink pt-4 sm:grid-cols-[1fr_auto] print:pt-2">
+            <div>
+              <h3 class="text-xl leading-tight font-semibold tracking-tight print:text-base">
+                {education.degree}
+              </h3>
+              <p class="mt-1 text-muted">
+                {education.institution} · {education.location}
               </p>
             </div>
-            <p class="mt-1 text-sm text-muted">
-              {education.institution} · {education.location}
-            </p>
+            <p class="text-muted tabular-nums sm:text-right">{formatPeriod(education.period)}</p>
           </li>
         ))}
       </ul>
     </Section>
 
     <Section title="Languages">
-      <dl class="flex flex-wrap gap-x-8 gap-y-2">
+      <dl class="flex flex-wrap gap-x-16 gap-y-4">
         {resume.languages.map((language) => (
-          <div class="flex gap-2">
-            <dt class="font-medium">{language.name}</dt>
+          <div>
+            <dt class="text-lg font-semibold print:text-base">{language.name}</dt>
             <dd class="text-muted">{language.level}</dd>
           </div>
         ))}

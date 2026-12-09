@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import ArrowLink from "../../../components/ArrowLink.astro";
 import PostList from "../../../components/blog/PostList.astro";
-import Icon from "../../../components/Icon.astro";
 import { site } from "../../../data/site.ts";
 import Page from "../../../layouts/Page.astro";
 import { getPosts } from "../../../lib/content.ts";
@@ -21,17 +21,16 @@ const { tag, posts } = Astro.props;
 ---
 
 <Page title={`#${tag.name}`} description={`Posts tagged “${tag.name}”.`}>
-  <header class="pt-10 pb-10 sm:pt-16">
-    <a
-      href="/blog/"
-      class="inline-flex items-center gap-1.5 font-mono text-sm text-muted transition-colors hover:text-ink"
+  <header class="pt-16 sm:pt-24">
+    <ArrowLink href="/blog/" direction="left">{site.blog.title}</ArrowLink>
+    <h1
+      class="mt-10 text-[clamp(3rem,10vw,7.5rem)] leading-[0.9] font-semibold tracking-[-0.04em] break-words"
     >
-      <Icon name="arrow-left" size={14} />{site.blog.title}
-    </a>
-    <h1 class="mt-6 text-4xl font-semibold tracking-tight sm:text-5xl">#{tag.name}</h1>
-    <p class="mt-4 text-muted">{tag.count === 1 ? "1 post" : `${tag.count} posts`}</p>
+      #{tag.name}
+    </h1>
+    <p class="mt-6 text-xl text-muted">{tag.count === 1 ? "1 post" : `${tag.count} posts`}</p>
   </header>
-  <div class="border-t border-line py-8">
+  <div class="mt-12">
     <PostList posts={posts} headingLevel={2} />
   </div>
 </Page>

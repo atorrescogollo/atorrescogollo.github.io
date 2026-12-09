@@ -1,7 +1,6 @@
 ---
 import PostList from "../../components/blog/PostList.astro";
 import TagList from "../../components/blog/TagList.astro";
-import Icon from "../../components/Icon.astro";
 import { site } from "../../data/site.ts";
 import Page from "../../layouts/Page.astro";
 import { getPosts } from "../../lib/content.ts";
@@ -12,29 +11,40 @@ const tags = collectTags(posts);
 ---
 
 <Page title={site.blog.title} description={site.blog.description}>
-  <header class="pt-10 pb-12 sm:pt-16">
-    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{site.blog.title}</h1>
-    <p class="mt-4 max-w-xl text-lg text-pretty text-muted">{site.blog.description}</p>
-    <a href="/rss.xml" class="mt-4 inline-flex items-center gap-1.5 font-mono text-sm link">
-      <Icon name="rss" size={14} />RSS feed
-    </a>
+  <header class="pt-20 sm:pt-32">
+    <h1 class="text-[clamp(3rem,12vw,9.5rem)] leading-[0.88] font-semibold tracking-[-0.045em]">
+      {site.blog.title}
+    </h1>
+    <div class="mt-10 grid gap-x-8 gap-y-4 border-t border-ink pt-5 sm:mt-14 md:grid-cols-12">
+      <p
+        class="max-w-xl text-xl leading-snug text-pretty sm:text-2xl sm:leading-snug md:col-span-9"
+      >
+        {site.blog.description}
+      </p>
+      <a href="/rss.xml" class="link md:col-span-3 md:justify-self-end">RSS feed</a>
+    </div>
   </header>
 
   {posts.length === 0 ? (
-    <p class="border-t border-line py-10 text-muted">Nothing published yet.</p>
+    <p class="mt-24 text-xl text-muted">Nothing published yet.</p>
   ) : (
     <>
       {tags.length > 0 && (
-        <nav aria-label="Tags" class="border-t border-line py-8">
+        <nav aria-label="Tags" class="mt-16">
           <TagList tags={tags} showCount />
         </nav>
       )}
       {groupByYear(posts).map(({ year, posts: postsOfYear }) => (
-        <section aria-labelledby={`year-${year}`} class="border-t border-line py-8">
-          <h2 id={`year-${year}`} class="mb-6 label">
+        <section aria-labelledby={`year-${year}`} class="mt-20">
+          <h2
+            id={`year-${year}`}
+            class="text-3xl leading-none font-semibold tracking-tight tabular-nums sm:text-5xl"
+          >
             {year}
           </h2>
-          <PostList posts={postsOfYear} />
+          <div class="mt-6">
+            <PostList posts={postsOfYear} />
+          </div>
         </section>
       ))}
     </>

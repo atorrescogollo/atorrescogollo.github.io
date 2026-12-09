@@ -1,7 +1,6 @@
 ---
+import ArrowLink from "../components/ArrowLink.astro";
 import PostList from "../components/blog/PostList.astro";
-import Icon from "../components/Icon.astro";
-import LinkButton from "../components/LinkButton.astro";
 import ProjectList from "../components/ProjectList.astro";
 import Section from "../components/Section.astro";
 import { resume } from "../data/resume.ts";
@@ -15,51 +14,61 @@ import { absoluteUrl, personSchema } from "../lib/seo.ts";
 const job = currentJob(resume.experience);
 const years = yearsOfExperience(resume.experience, new Date());
 const latestPosts = (await getPosts()).slice(0, 3);
+const [givenName, ...familyNames] = resume.name.split(" ");
+const profiles = [
+  { href: resume.contact.github, label: "GitHub" },
+  { href: resume.contact.linkedin, label: "LinkedIn" },
+  { href: `mailto:${resume.contact.email}`, label: "Email" },
+];
 ---
 
 <Page type="profile" jsonLd={[personSchema(resume, absoluteUrl("/", site.url))]}>
-  <section class="pt-10 pb-16 sm:pt-16 sm:pb-24">
-    <p class="label">{resume.role} · {resume.location}</p>
-    <h1 class="mt-5 text-5xl font-semibold tracking-tighter text-balance sm:text-7xl">
-      {resume.name}
+  <section class="pt-20 sm:pt-32">
+    <h1 class="text-[clamp(3rem,12vw,9.5rem)] leading-[0.88] font-semibold tracking-[-0.045em]">
+      <span class="block">{givenName}</span>{" "}
+      <span class="block">{familyNames.join(" ")}</span>
     </h1>
-    <p class="mt-6 max-w-xl text-lg text-pretty text-muted sm:text-xl">
-      {resume.headline}
-      {job && (
-        <>
-          Currently at <span class="text-ink">{job.company}</span>.
-        </>
-      )}
-    </p>
-    <ul class="mt-10 flex flex-wrap gap-3">
-      <li><LinkButton href="/cv/" variant="primary" icon="arrow-right">Read my CV</LinkButton></li>
-      <li><LinkButton href={resume.contact.github} icon="github">GitHub</LinkButton></li>
-      <li><LinkButton href={resume.contact.linkedin} icon="linkedin">LinkedIn</LinkButton></li>
-      <li><LinkButton href={`mailto:${resume.contact.email}`} icon="mail">Email</LinkButton></li>
-    </ul>
+    <div class="mt-10 grid gap-x-8 gap-y-6 border-t border-ink pt-5 sm:mt-14 md:grid-cols-12">
+      <p class="md:col-span-4 lg:col-span-3">
+        {resume.role}
+        {job && <span class="block">{job.company}</span>}
+        <span class="block text-muted">{resume.location}</span>
+      </p>
+      <p
+        class="max-w-xl text-xl leading-snug text-pretty sm:text-2xl sm:leading-snug md:col-span-5 lg:col-span-6"
+      >
+        {resume.headline}
+      </p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-1 md:col-span-3 md:flex-col md:justify-self-end">
+        <li><ArrowLink href="/cv/" class="text-accent">CV</ArrowLink></li>
+        {profiles.map(({ href, label }) => (
+          <li>
+            <a href={href} class="link">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
   <Section title="About">
-    <p class="leading-relaxed text-pretty">{resume.summary({ years })}</p>
+    <p class="max-w-4xl text-xl leading-snug text-pretty sm:text-2xl sm:leading-snug">
+      {resume.summary({ years })}
+    </p>
   </Section>
 
   <Section title="Experience">
-    <ol class="space-y-3">
+    <ol class="border-t border-ink">
       {resume.experience.map((entry) => (
-        <li class="grid gap-x-4 sm:grid-cols-[7rem_1fr]">
-          <span class="font-mono text-sm text-muted tabular-nums sm:pt-0.5">
-            {formatYearRange(entry.period)}
-          </span>
-          <span>
-            <span class="font-medium">{entry.role}</span> <span class="text-muted">at</span>{" "}
-            {entry.company}
-          </span>
+        <li class="grid gap-x-8 gap-y-1 border-b border-line py-4 text-lg sm:grid-cols-[9rem_1fr] md:grid-cols-[9rem_1fr_1fr]">
+          <span class="text-muted tabular-nums">{formatYearRange(entry.period)}</span>
+          <span class="font-semibold">{entry.role}</span>
+          <span class="sm:col-start-2 md:col-start-auto">{entry.company}</span>
         </li>
       ))}
     </ol>
-    <a href="/cv/" class="mt-6 inline-flex items-center gap-1.5 text-sm link">
-      Full CV <Icon name="arrow-right" size={14} />
-    </a>
+    <ArrowLink href="/cv/" class="mt-6">Full CV</ArrowLink>
   </Section>
 
   <Section title="Open source">
@@ -69,9 +78,9 @@ const latestPosts = (await getPosts()).slice(0, 3);
   {latestPosts.length > 0 && (
     <Section title={site.blog.title}>
       <PostList posts={latestPosts} />
-      <a href="/blog/" class="mt-6 inline-flex items-center gap-1.5 text-sm link">
-        All posts <Icon name="arrow-right" size={14} />
-      </a>
+      <ArrowLink href="/blog/" class="mt-6">
+        All posts
+      </ArrowLink>
     </Section>
   )}
 </Page>

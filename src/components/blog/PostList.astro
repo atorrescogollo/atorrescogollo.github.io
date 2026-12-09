@@ -12,23 +12,20 @@ const { posts, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}` as const;
 ---
 
-<ol class="divide-y divide-line">
+<ol class="border-t border-ink">
   {posts.map((post) => (
-    <li class="grid gap-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[7rem_1fr] sm:gap-4">
-      <time
-        datetime={isoDate(post.data.pubDate)}
-        class="font-mono text-sm text-muted tabular-nums sm:pt-0.5"
-      >
+    <li class="grid gap-x-8 gap-y-1 border-b border-line py-5 sm:grid-cols-[9rem_1fr]">
+      <time datetime={isoDate(post.data.pubDate)} class="text-muted tabular-nums">
         {formatDate(post.data.pubDate)}
       </time>
       <div>
-        <Heading class="font-medium">
+        <Heading class="text-lg font-semibold">
           <a href={`/blog/${post.id}/`} class="link">
             {post.data.title}
           </a>
-          {post.data.draft && <span class="ml-2 text-accent label">Draft</span>}
+          {post.data.draft && <span class="ml-2 text-sm font-normal text-accent">Draft</span>}
         </Heading>
-        <p class="mt-1 text-sm text-pretty text-muted">{post.data.description}</p>
+        <p class="mt-1 text-pretty text-muted">{post.data.description}</p>
       </div>
     </li>
   ))}

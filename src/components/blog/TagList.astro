@@ -9,16 +9,18 @@ interface Props {
 const { tags, showCount = false } = Astro.props;
 ---
 
-<ul class="flex flex-wrap gap-2">
+<ul class="flex flex-wrap gap-x-6 gap-y-1">
   {tags.map((tag) => (
-    <li>
-      <a
-        href={`/blog/tags/${tag.slug}/`}
-        class="inline-flex gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-xs text-muted transition-colors hover:border-ink hover:text-ink"
-      >
+    <li class="flex items-baseline gap-1.5">
+      <a href={`/blog/tags/${tag.slug}/`} class="link">
         #{tag.name}
-        {showCount && <span class="text-muted">{tag.count}</span>}
       </a>
+      {showCount && (
+        <span class="text-muted tabular-nums">
+          {tag.count}
+          <span class="sr-only"> {tag.count === 1 ? "post" : "posts"}</span>
+        </span>
+      )}
     </li>
   ))}
 </ul>

@@ -10,18 +10,24 @@ import Document from "../layouts/Document.astro";
 import { displayUrl } from "../lib/text.ts";
 
 const { width, height } = site.assets.ogImage;
+const [givenName, ...familyNames] = resume.name.split(" ");
 ---
 
 <Document title="Social preview" noindex bodyClass="m-0">
   <div
-    class="flex flex-col justify-between overflow-hidden border-t-[12px] border-accent bg-canvas px-24 py-20"
+    class="grid grid-cols-12 grid-rows-[auto_1fr_auto] gap-x-8 overflow-hidden bg-canvas p-20"
     style={{ width: `${width}px`, height: `${height}px` }}
   >
-    <Logo width={88} height={88} aria-hidden="true" />
-    <div>
-      <p class="font-mono text-3xl text-muted">{resume.role}</p>
-      <p class="mt-4 text-[6.5rem] leading-none font-semibold tracking-tighter">{resume.name}</p>
-    </div>
-    <p class="font-mono text-2xl text-accent">{displayUrl(site.url)}</p>
+    <Logo width={96} height={96} aria-hidden="true" class="col-span-6" />
+    <p class="col-span-6 text-right text-3xl leading-snug">
+      {resume.role}
+      <span class="block text-accent">{displayUrl(site.url)}</span>
+    </p>
+    <p
+      class="col-span-12 row-start-3 border-t-2 border-ink pt-6 text-[8.5rem] leading-[0.88] font-semibold tracking-[-0.045em]"
+    >
+      <span class="block">{givenName}</span>{" "}
+      <span class="block">{familyNames.join(" ")}</span>
+    </p>
   </div>
 </Document>
