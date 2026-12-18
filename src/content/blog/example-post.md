@@ -2,7 +2,6 @@
 title: "Getting Started with Infrastructure as Code"
 description: "Learn the fundamentals of Infrastructure as Code and how it can transform your DevOps practices with automation and consistency."
 pubDate: 2024-01-15
-author: "Álvaro Torres Cogollo"
 tags: ["DevOps", "IaC", "Terraform", "Automation"]
 draft: true
 ---

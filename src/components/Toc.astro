@@ -1,0 +1,25 @@
+---
+import type { TocItem } from "../lib/toc.ts";
+
+interface Props {
+  items: readonly TocItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="space-y-1.5 border-l border-line text-sm">
+  {items.map(({ id, text, depth }) => (
+    <li>
+      <a
+        href={`#${id}`}
+        class:list={[
+          "-ml-px block border-l border-transparent leading-snug text-muted transition-colors hover:border-ink hover:text-ink",
+          depth === 3 ? "pl-6" : "pl-3",
+        ]}
+      >
+        {text}
+      </a>
+    </li>
+  ))}
+</ul>

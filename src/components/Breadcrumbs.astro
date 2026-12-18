@@ -1,0 +1,21 @@
+---
+/** Parent pages, shown above the title. The current page is the title itself. */
+interface Props {
+  items: readonly { href: string; label: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="mb-3 text-sm">
+  <ol class="flex flex-wrap gap-x-2 text-muted">
+    {items.map(({ href, label }, index) => (
+      <li class="flex gap-x-2">
+        {index > 0 && <span aria-hidden="true">/</span>}
+        <a href={href} class="hover:text-ink">
+          {label}
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>

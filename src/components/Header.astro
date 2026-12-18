@@ -1,0 +1,89 @@
+---
+import { resume } from "../data/resume.ts";
+import { site } from "../data/site.ts";
+import Logo from "../icons/logo.svg";
+import { getPosts } from "../lib/content.ts";
+import { sectionOf } from "../lib/sections.ts";
+import Icon from "./Icon.astro";
+import SiteNav from "./SiteNav.astro";
+
+const section = sectionOf(Astro.url.pathname);
+// Without published posts there is only one section, so no tabs.
+const tabs =
+  (await getPosts()).length > 0
+    ? [
+        { href: "/", label: "About", current: section === "about" },
+        { href: "/blog/", label: site.blog.title, current: section === "blog" },
+      ]
+    : [];
+const profiles = [
+  { href: resume.contact.github, label: "GitHub", icon: "github" },
+  { href: resume.contact.linkedin, label: "LinkedIn", icon: "linkedin" },
+] as const;
+---
+
+<header class="sticky top-0 z-20 border-b border-line bg-canvas print:hidden">
+  <div class="mx-auto flex h-14 max-w-[90rem] items-center gap-8 px-5 sm:px-8 lg:px-6">
+    <a href="/" class="flex min-w-0 items-center gap-2.5 font-semibold">
+      <Logo width={24} height={24} aria-hidden="true" class="shrink-0" />
+      <span class="truncate">{site.name}</span>
+    </a>
+    {tabs.length > 0 && (
+      <nav aria-label="Sections" class="hidden self-stretch sm:flex">
+        <ul class="flex gap-6">
+          {tabs.map(({ href, label, current }) => (
+            <li class="flex">
+              <a
+                href={href}
+                aria-current={current ? "true" : undefined}
+                class="flex items-center border-b-2 border-transparent pt-0.5 text-sm font-medium text-muted transition-colors hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <div class="ml-auto flex items-center gap-1">
+      {profiles.map(({ href, label, icon }) => (
+        <a
+          href={href}
+          aria-label={label}
+          title={label}
+          class="flex size-9 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-ink"
+        >
+          <Icon name={icon} class="size-[18px]" />
+        </a>
+      ))}
+      <details class="group ml-2 lg:hidden">
+        <summary
+          class="flex h-9 cursor-pointer list-none items-center rounded-md border border-line px-3 text-sm font-medium [&::-webkit-details-marker]:hidden"
+        >
+          <span class="group-open:hidden">Menu</span>
+          <span class="hidden group-open:inline">Close</span>
+        </summary>
+        <div
+          class="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] space-y-6 overflow-y-auto border-b border-line bg-canvas px-3 py-5 sm:px-6"
+        >
+          {tabs.length > 0 && (
+            <ul class="flex gap-2 border-b border-line px-3 pb-4 sm:hidden">
+              {tabs.map(({ href, label, current }) => (
+                <li>
+                  <a
+                    href={href}
+                    aria-current={current ? "true" : undefined}
+                    class="block rounded-md border border-line px-3 py-1.5 text-sm font-medium text-muted aria-[current=true]:border-accent aria-[current=true]:text-accent"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <SiteNav />
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

@@ -1,95 +1,99 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import BlogFilters from '../../components/blog/BlogFilters.astro';
-import BlogList from '../../components/blog/BlogList.astro';
+import PostList from "../../components/blog/PostList.astro";
+import TagList from "../../components/blog/TagList.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import { site } from "../../data/site.ts";
+import Page from "../../layouts/Page.astro";
+import { getPosts } from "../../lib/content.ts";
+import { collectTags, groupByYear } from "../../lib/posts.ts";
+import { describeResults } from "../../lib/search.ts";
 
-const allPosts = await getCollection('blog', ({ data }) => {
-  return data.draft !== true;
-});
-
-const sortedPosts = allPosts.sort((a, b) => {
-  return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
-});
-
-// Calculate tag counts
-const tagCounts = new Map<string, number>();
-sortedPosts.forEach((post) => {
-  (post.data.tags || []).forEach((tag) => {
-    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-  });
-});
-
-// Sort tags by count (descending), then alphabetically
-const allTags = Array.from(tagCounts.keys())
-  .sort((a, b) => {
-    const countDiff = (tagCounts.get(b) || 0) - (tagCounts.get(a) || 0);
-    return countDiff !== 0 ? countDiff : a.localeCompare(b);
-  });
-
-const tagsWithCounts = allTags.map(tag => ({
-  value: tag,
-  count: tagCounts.get(tag) || 0,
-}));
-
-// Extract all unique months (YYYY-MM format)
-function formatMonth(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${year}-${month}`;
-}
-
-// Calculate month counts
-const monthCounts = new Map<string, number>();
-sortedPosts.forEach((post) => {
-  const month = formatMonth(post.data.pubDate);
-  monthCounts.set(month, (monthCounts.get(month) || 0) + 1);
-});
-
-const allMonths = Array.from(monthCounts.keys())
-  .sort((a, b) => b.localeCompare(a)); // Sort descending (newest first)
-
-const monthsWithCounts = allMonths.map(month => ({
-  value: month,
-  count: monthCounts.get(month) || 0,
-}));
-
-// Prepare minimal post data for client-side filtering
-const postsData = sortedPosts.map((post) => ({
-  slug: post.slug,
-  title: post.data.title,
-  description: post.data.description,
-  tags: post.data.tags || [],
-  pubDate: post.data.pubDate.toISOString(),
-}));
+const posts = await getPosts();
+const tags = collectTags(posts);
 ---
 
-<BaseLayout
-  title="Blog - Álvaro Torres Cogollo"
-  description="Technical blog posts about DevOps, Infrastructure as Code, and cloud engineering."
->
-  <div class="max-w-6xl mx-auto">
-    {sortedPosts.length === 0 ? (
-      <div class="text-center py-12">
-        <p class="text-gray-600 dark:text-gray-400">
-          No blog posts yet. Check back soon!
-        </p>
-      </div>
-    ) : (
-      <div class="blog-layout">
-        <BlogFilters
-          allTags={tagsWithCounts}
-          allMonths={monthsWithCounts}
-          totalPosts={sortedPosts.length}
-        />
-        <BlogList posts={sortedPosts} />
-      </div>
-    )}
-  </div>
+<Page title={site.blog.title} description={site.blog.description}>
+  <PageHeader title={site.blog.title} lead={site.blog.description} />
 
-  <!-- Embed post data for client-side filtering -->
-  <script type="application/json" id="blog-posts-data" set:html={JSON.stringify(postsData)} />
+  {posts.length === 0 ? (
+    <p class="text-muted">Nothing published yet.</p>
+  ) : (
+    <>
+      {/* Shown by the script below; without JavaScript every post is listed. */}
+      <search data-post-filter hidden>
+        <form>
+          <label for="post-filter" class="text-sm font-semibold">
+            Search posts
+          </label>
+          <input
+            id="post-filter"
+            type="search"
+            name="q"
+            autocomplete="off"
+            placeholder="Title, description or tag"
+            class="mt-1.5 h-10 w-full rounded-md border border-line px-3 placeholder:text-muted"
+          />
+        </form>
+      </search>
+      {tags.length > 0 && (
+        <div class="mt-5">
+          <h2 class="text-sm font-semibold">Tags</h2>
+          <div class="mt-1.5">
+            <TagList tags={tags} showCount />
+          </div>
+        </div>
+      )}
+      <p data-post-status aria-live="polite" class="mt-8 text-sm text-muted">
+        {describeResults(posts.length, posts.length, "")}
+      </p>
+      {groupByYear(posts).map(({ year, posts: postsOfYear }) => (
+        <section data-year-group aria-labelledby={`year-${year}`} class="mt-6">
+          <h2 id={`year-${year}`} class="mb-2 font-semibold tabular-nums">
+            {year}
+          </h2>
+          <PostList posts={postsOfYear} />
+        </section>
+      ))}
+    </>
+  )}
+</Page>
 
-  <!-- Import client-side filtering logic -->
-  <script src="../../scripts/blogFilters.ts"></script>
-</BaseLayout>
+<script>
+import { describeResults, matchesQuery } from "../../lib/search.ts";
+
+const search = document.querySelector<HTMLElement>("[data-post-filter]");
+const form = search?.querySelector("form");
+const input = form?.querySelector("input");
+const status = document.querySelector<HTMLElement>("[data-post-status]");
+const groups = [...document.querySelectorAll<HTMLElement>("[data-year-group]")];
+const total = document.querySelectorAll("[data-search]").length;
+
+function apply(query: string): void {
+  let shown = 0;
+  for (const group of groups) {
+    let shownInGroup = 0;
+    for (const post of group.querySelectorAll<HTMLElement>("[data-search]")) {
+      post.hidden = !matchesQuery(query, post.dataset.search ?? "");
+      if (!post.hidden) shownInGroup++;
+    }
+    group.hidden = shownInGroup === 0;
+    shown += shownInGroup;
+  }
+  if (status) status.textContent = describeResults(shown, total, query);
+
+  // Keep the query in the URL, so a filtered list can be shared or reloaded.
+  const url = new URL(window.location.href);
+  if (query.trim() === "") url.searchParams.delete("q");
+  else url.searchParams.set("q", query.trim());
+  window.history.replaceState(null, "", url);
+}
+
+if (search && form && input) {
+  search.hidden = false;
+  form.addEventListener("submit", (event) => event.preventDefault());
+  input.addEventListener("input", () => apply(input.value));
+  // Searches from other pages arrive as /blog/?q=…
+  input.value = new URL(window.location.href).searchParams.get("q") ?? "";
+  if (input.value !== "") apply(input.value);
+}
+</script>

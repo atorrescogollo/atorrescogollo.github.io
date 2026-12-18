@@ -1,0 +1,15 @@
+---
+import { type IconName, icons } from "../icons/index.ts";
+
+interface Props {
+  name: IconName;
+  /** Size in pixels; CSS (e.g. `size-[1em]`) can override it. */
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 16, class: className } = Astro.props;
+const Svg = icons[name];
+---
+
+<Svg width={size} height={size} class={className} aria-hidden="true" focusable="false" />

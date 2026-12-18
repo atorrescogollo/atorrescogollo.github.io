@@ -1,0 +1,14 @@
+---
+import { parseEmphasis } from "../lib/text.ts";
+
+interface Props {
+  /** Plain text where `**this**` is rendered as <strong>. */
+  text: string;
+}
+
+const segments = parseEmphasis(Astro.props.text);
+---
+
+{segments.map(({ text, strong }) =>
+  strong ? <strong class="font-semibold text-ink">{text}</strong> : text,
+)}
