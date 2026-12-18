@@ -1,5 +1,8 @@
 {
-  "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    // Node runs the tests and scripts directly from .ts files by stripping types,
+    // which only works for syntax that can be erased (no enums, namespaces…).
+    "erasableSyntaxOnly": true
+  }
 }

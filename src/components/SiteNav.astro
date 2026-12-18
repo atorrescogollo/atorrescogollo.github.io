@@ -1,0 +1,88 @@
+---
+/**
+ * Sidebar of the current section: the left column on large screens and the
+ * "Menu" panel on small ones. The about and blog sections have separate ones.
+ */
+import { resume } from "../data/resume.ts";
+import { site } from "../data/site.ts";
+import type { IconName } from "../icons/index.ts";
+import { getPosts } from "../lib/content.ts";
+import { collectTags } from "../lib/posts.ts";
+import { sectionOf } from "../lib/sections.ts";
+import Icon from "./Icon.astro";
+import PostSearch from "./PostSearch.astro";
+
+interface NavGroup {
+  title?: string;
+  links: { href: string; label: string; icon?: IconName }[];
+}
+
+const path = Astro.url.pathname;
+const section = sectionOf(path);
+const posts = section === "blog" ? await getPosts() : [];
+
+const groups: NavGroup[] =
+  section === "blog"
+    ? [
+        {
+          links: [
+            { href: "/blog/", label: "All posts", icon: "list" },
+            { href: "/rss.xml", label: "RSS feed", icon: "rss" },
+          ],
+        },
+        {
+          title: "Posts",
+          links: posts.map((post) => ({ href: `/blog/${post.id}/`, label: post.data.title })),
+        },
+        {
+          title: "Tags",
+          links: collectTags(posts).map((tag) => ({
+            href: `/blog/tags/${tag.slug}/`,
+            label: tag.name,
+          })),
+        },
+      ]
+    : [
+        {
+          links: [
+            { href: "/", label: "Home", icon: "house" },
+            { href: "/cv/", label: "CV", icon: "file-text" },
+            { href: site.assets.cv, label: "CV (PDF)", icon: "download" },
+          ],
+        },
+        {
+          title: "Elsewhere",
+          links: [
+            { href: resume.contact.github, label: "GitHub", icon: "github" },
+            { href: resume.contact.linkedin, label: "LinkedIn", icon: "linkedin" },
+            { href: `mailto:${resume.contact.email}`, label: "Email", icon: "mail" },
+          ],
+        },
+      ];
+---
+
+<nav aria-label={section === "blog" ? site.blog.title : "About"} class="space-y-6">
+  {/* /blog/ has its own search field, which filters as you type. */}
+  {section === "blog" && path !== "/blog/" && <PostSearch class="px-1" />}
+  {groups
+    .filter(({ links }) => links.length > 0)
+    .map(({ title, links }) => (
+      <div>
+        {title && <p class="mb-1 px-3 text-sm font-semibold">{title}</p>}
+        <ul class="space-y-px">
+          {links.map(({ href, label, icon }) => (
+            <li>
+              <a
+                href={href}
+                aria-current={href === path ? "page" : undefined}
+                class="flex items-center gap-2.5 rounded-md px-3 py-1.5 text-sm leading-snug text-muted transition-colors hover:bg-surface hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent"
+              >
+                {icon && <Icon name={icon} class="size-4 shrink-0" />}
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+</nav>

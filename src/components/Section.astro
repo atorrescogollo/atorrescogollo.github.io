@@ -1,0 +1,16 @@
+---
+import { slugify } from "../lib/text.ts";
+
+interface Props {
+  /** Also the anchor: its id is `slugify(title)`, as `tocItem(title)` expects. */
+  title: string;
+}
+
+const { title } = Astro.props;
+const id = slugify(title);
+---
+
+<section aria-labelledby={id} class="mt-12 first:mt-0 print:mt-6">
+  <h2 id={id} class="text-xl font-semibold tracking-tight print:text-lg">{title}</h2>
+  <div class="mt-4 print:mt-3"><slot /></div>
+</section>

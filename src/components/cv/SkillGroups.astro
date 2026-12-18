@@ -1,0 +1,19 @@
+---
+/** Skills as bullet lists per category; the résumé's core skills are in bold. */
+import { resume } from "../../data/resume.ts";
+
+const core = new Set(resume.coreSkills);
+---
+
+<div class="grid gap-x-8 gap-y-6 sm:grid-cols-3 print:grid-cols-3 print:gap-y-2">
+  {resume.skills.map((group) => (
+    <div class="break-inside-avoid">
+      <h3 class="font-semibold">{group.name}</h3>
+      <ul class="mt-2 list-disc space-y-1 pl-5 marker:text-accent print:mt-1 print:space-y-0">
+        {group.skills.map((skill) => (
+          <li class:list={core.has(skill) ? "font-semibold" : "text-muted"}>{skill}</li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>

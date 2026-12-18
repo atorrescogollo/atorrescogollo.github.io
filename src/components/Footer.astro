@@ -1,0 +1,30 @@
+---
+import { site } from "../data/site.ts";
+import { getPosts } from "../lib/content.ts";
+import Icon from "./Icon.astro";
+
+const year = new Date().getUTCFullYear();
+const hasPosts = (await getPosts()).length > 0;
+---
+
+<footer
+  class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line py-6 text-sm text-muted print:hidden"
+>
+  <p>© {year} {site.name}</p>
+  <ul class="flex gap-5">
+    <li>
+      <a href={site.repository} class="flex items-center gap-1.5 hover:text-ink">
+        <Icon name="github" class="size-4" />
+        Source
+      </a>
+    </li>
+    {hasPosts && (
+      <li>
+        <a href="/rss.xml" class="flex items-center gap-1.5 hover:text-ink">
+          <Icon name="rss" class="size-4" />
+          RSS
+        </a>
+      </li>
+    )}
+  </ul>
+</footer>

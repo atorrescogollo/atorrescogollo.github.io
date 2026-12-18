@@ -1,0 +1,42 @@
+---
+import type { Post } from "../../lib/content.ts";
+import { formatDate, isoDate } from "../../lib/dates.ts";
+import { searchText } from "../../lib/search.ts";
+import { slugify } from "../../lib/text.ts";
+
+interface Props {
+  posts: readonly Post[];
+  /** Heading level for post titles, so the outline stays correct wherever the list is used. */
+  headingLevel?: 2 | 3;
+}
+
+const { posts, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+<!-- `data-search` is what the filter on /blog/ matches against. -->
+<ol class="divide-y divide-line border-y border-line">
+  {posts.map(({ id, data }) => (
+    <li data-search={searchText([data.title, data.description, ...data.tags])} class="py-4">
+      <Heading class="font-semibold">
+        <a href={`/blog/${id}/`} class="transition-colors hover:text-accent">
+          {data.title}
+        </a>
+        {data.draft && (
+          <span class="ml-2 rounded-md bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent">
+            Draft
+          </span>
+        )}
+      </Heading>
+      <p class="mt-1 text-pretty text-muted">{data.description}</p>
+      <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
+        <time datetime={isoDate(data.pubDate)}>{formatDate(data.pubDate)}</time>
+        {data.tags.map((tag) => (
+          <a href={`/blog/tags/${slugify(tag)}/`} class="hover:text-accent">
+            #{tag}
+          </a>
+        ))}
+      </p>
+    </li>
+  ))}
+</ol>

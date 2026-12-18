@@ -1,0 +1,122 @@
+---
+/**
+ * The résumé. The `print:` styles lay it out on A4 when printed from the
+ * browser. The downloadable /cv.pdf is a separate file in public/.
+ */
+
+import JobEntry from "../components/cv/JobEntry.astro";
+import SkillGroups from "../components/cv/SkillGroups.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import ProjectList from "../components/ProjectList.astro";
+import Section from "../components/Section.astro";
+import { resume } from "../data/resume.ts";
+import { site } from "../data/site.ts";
+import type { IconName } from "../icons/index.ts";
+import Page from "../layouts/Page.astro";
+import { formatPeriod } from "../lib/dates.ts";
+import { yearsOfExperience } from "../lib/resume.ts";
+import { absoluteUrl, personSchema } from "../lib/seo.ts";
+import { displayUrl, telHref } from "../lib/text.ts";
+import { tocItem } from "../lib/toc.ts";
+
+const now = new Date();
+const { contact } = resume;
+
+const contactItems: { label: string; icon: IconName; value: string; href?: string }[] = [
+  { label: "Email", icon: "mail", value: contact.email, href: `mailto:${contact.email}` },
+  { label: "Phone", icon: "phone", value: contact.phone, href: telHref(contact.phone) },
+  { label: "Location", icon: "map-pin", value: resume.location },
+  {
+    label: "LinkedIn",
+    icon: "linkedin",
+    value: displayUrl(contact.linkedin),
+    href: contact.linkedin,
+  },
+  { label: "GitHub", icon: "github", value: displayUrl(contact.github), href: contact.github },
+];
+
+const toc = [
+  tocItem("About"),
+  tocItem("Experience"),
+  ...resume.experience.map((job) => tocItem(job.company, 3)),
+  tocItem("Skills"),
+  tocItem("Education"),
+  tocItem("Languages"),
+  tocItem("Open source"),
+];
+---
+
+<Page
+  title="CV"
+  description={`Résumé of ${resume.name}, ${resume.role}. ${resume.headline}`}
+  type="profile"
+  jsonLd={[personSchema(resume, absoluteUrl("/", site.url))]}
+  toc={toc}
+>
+  <PageHeader title={resume.name} lead={resume.role}>
+    <ul class="mt-5 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 print:grid-cols-3">
+      {contactItems.map(({ label, icon, value, href }) => (
+        <li class="flex min-w-0 items-center gap-2.5">
+          <Icon name={icon} class="size-4 shrink-0 text-muted" />
+          <span class="sr-only">{label}:</span>
+          {href ? (
+            <a href={href} class="break-words hover:text-accent">
+              {value}
+            </a>
+          ) : (
+            <span>{value}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+    <a href={site.assets.cv} class="mt-6 gap-2 btn-primary print:hidden">
+      <Icon name="download" class="size-4" />
+      Download PDF
+    </a>
+  </PageHeader>
+
+  <Section title="About">
+    <p class="leading-relaxed text-pretty print:leading-snug">
+      {resume.summary({ years: yearsOfExperience(resume.experience, now) })}
+    </p>
+  </Section>
+
+  <Section title="Experience">
+    <ol>
+      {resume.experience.map((job) => <JobEntry job={job} now={now} />)}
+    </ol>
+  </Section>
+
+  <Section title="Skills">
+    <SkillGroups />
+  </Section>
+
+  <Section title="Education">
+    <ul class="space-y-4">
+      {resume.education.map((education) => (
+        <li class="break-inside-avoid">
+          <h3 class="font-semibold">{education.degree}</h3>
+          <p class="mt-0.5 text-sm text-muted">
+            {education.institution} · {education.location} · {formatPeriod(education.period)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section title="Languages">
+    <ul class="list-disc space-y-1 pl-5 marker:text-accent">
+      {resume.languages.map((language) => (
+        <li>
+          <span class="font-semibold">{language.name}</span>{" "}
+          <span class="text-muted">· {language.level}</span>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section title="Open source">
+    <ProjectList projects={resume.projects} />
+  </Section>
+</Page>

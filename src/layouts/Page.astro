@@ -1,0 +1,63 @@
+---
+/**
+ * Documentation-style shell: top bar, site navigation on the left, the page in
+ * a readable column and, when `toc` is given, an "On this page" list on the
+ * right (collapsed above the content on smaller screens). `landing` drops the
+ * sidebar and widens the column, for the home page.
+ */
+import type { ComponentProps } from "astro/types";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import SiteNav from "../components/SiteNav.astro";
+import Toc from "../components/Toc.astro";
+import type { TocItem } from "../lib/toc.ts";
+import Document from "./Document.astro";
+
+type Props = Omit<ComponentProps<typeof Document>, "bodyClass"> & {
+  toc?: readonly TocItem[];
+  landing?: boolean;
+};
+
+const { toc = [], landing = false, ...document } = Astro.props;
+---
+
+<Document {...document}>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-30 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-canvas"
+  >
+    Skip to content
+  </a>
+  <Header />
+  <div class="mx-auto flex max-w-[90rem]">
+    {!landing && (
+      <aside class="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-line px-3 py-6 lg:block print:hidden">
+        <SiteNav />
+      </aside>
+    )}
+    <div class="flex min-w-0 flex-1 justify-center gap-12 px-5 sm:px-8 lg:px-12 print:px-0">
+      <div class:list={["w-full min-w-0 print:max-w-none", landing ? "max-w-5xl" : "max-w-3xl"]}>
+        {toc.length > 0 && (
+          <details class="mt-6 rounded-lg border border-line xl:hidden print:hidden">
+            <summary class="cursor-pointer px-4 py-2.5 text-sm font-medium">On this page</summary>
+            <nav aria-label="On this page" class="border-t border-line px-4 py-3">
+              <Toc items={toc} />
+            </nav>
+          </details>
+        )}
+        <main id="main" class="py-8 sm:py-10 print:py-0">
+          <slot />
+        </main>
+        <Footer />
+      </div>
+      {toc.length > 0 && (
+        <aside class="sticky top-14 hidden max-h-[calc(100dvh-3.5rem)] w-56 shrink-0 self-start overflow-y-auto py-10 xl:block print:hidden">
+          <nav aria-label="On this page">
+            <p class="mb-3 text-sm font-semibold">On this page</p>
+            <Toc items={toc} />
+          </nav>
+        </aside>
+      )}
+    </div>
+  </div>
+</Document>

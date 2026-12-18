@@ -1,0 +1,26 @@
+---
+/**
+ * One stop on a vertical timeline. Use inside an `<ol>`. The ongoing item
+ * gets a filled accent dot; the line stops at the last item.
+ */
+interface Props {
+  current?: boolean;
+}
+
+const { current = false } = Astro.props;
+---
+
+<li class="group relative pb-8 pl-8 last:pb-0 print:pb-4 print:pl-6">
+  <span
+    aria-hidden="true"
+    class="absolute top-5 bottom-0 left-[5px] w-0.5 bg-line group-last:hidden"
+  ></span>
+  <span
+    aria-hidden="true"
+    class:list={[
+      "absolute top-1.5 left-0 size-3 rounded-full border-2",
+      current ? "border-accent bg-accent ring-4 ring-accent-soft" : "border-muted bg-canvas",
+    ]}
+  ></span>
+  <slot />
+</li>

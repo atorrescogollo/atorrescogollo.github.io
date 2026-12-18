@@ -1,0 +1,29 @@
+---
+import type { TagSummary } from "../../lib/posts.ts";
+
+interface Props {
+  tags: readonly TagSummary[];
+  showCount?: boolean;
+}
+
+const { tags, showCount = false } = Astro.props;
+---
+
+<ul class="flex flex-wrap gap-2">
+  {tags.map((tag) => (
+    <li>
+      <a
+        href={`/blog/tags/${tag.slug}/`}
+        class="inline-flex items-baseline gap-1.5 rounded-md border border-line px-2 py-0.5 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
+      >
+        {tag.name}
+        {showCount && (
+          <span class="text-xs tabular-nums">
+            {tag.count}
+            <span class="sr-only"> {tag.count === 1 ? "post" : "posts"}</span>
+          </span>
+        )}
+      </a>
+    </li>
+  ))}
+</ul>

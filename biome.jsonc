@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    // public/ is served byte for byte (e.g. the Search Console verification file), and
+    // posts are prose whose code samples keep the author's formatting.
+    "includes": ["**", "!public", "!**/*.md"]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  // Lint and format the template part of .astro files too, not only the frontmatter.
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": { "enabled": true }
+  },
+  // Lets the Tailwind rules know the custom tokens and utilities (bg-canvas, label, prose-site…).
+  "tailwind": { "stylesheet": "./src/styles/global.css" },
+  "linter": {
+    "rules": {
+      "nursery": {
+        // Reordering classes never changes the output, so `npm run format` may apply it.
+        "useTailwindSortedClasses": { "level": "error", "fix": "safe" },
+        "noTailwindConflictingClasses": "error"
+      }
+    }
+  },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "overrides": [
+    {
+      // Icons are decorative: Icon.astro renders them with aria-hidden="true".
+      "includes": ["src/icons/**"],
+      "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "off" } } }
+    }
+  ]
+}
